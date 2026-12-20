@@ -5,7 +5,7 @@
     return Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0');
   }
   window.makeCassettePlayer=({container,motion,status,playButton,seek,elapsed,duration,videoWindow,fallback,onEnded})=>{
-    let frame,player,requested=false,ready=false,run=null,deadline=null,track,last=null,autoplay=false,endGuard=false,canEnd=false,base=0,volume=65,waiting=false,issue=null;
+    let frame,player,requested=false,ready=false,run=null,deadline=null,track,last=null,autoplay=false,endGuard=false,canEnd=false,base=0,volume=65,waiting=false,issue=null,resumeWhenVisible=false;
     const setNote=(message='',showFallback=false)=>{
       if(status.textContent!==message)status.textContent=message;
       status.hidden=!message;
@@ -40,7 +40,7 @@
     }
     function stop(){
       ready=false;last=null;endGuard=false;canEnd=false;waiting=false;issue=null;
-      clearInterval(run);run=null;clearDeadline();
+      clearInterval(run);run=null;clearDeadline();resumeWhenVisible=false;
       moving(false);timeline();
     }
     function mostlyVisible(target){
@@ -50,6 +50,15 @@
       const x=Math.max(0,Math.min(r.right,innerWidth)-Math.max(r.left,0));
       const y=Math.max(0,Math.min(r.bottom,innerHeight)-Math.max(r.top,0));
       return x*y>=r.width*r.height*.51;
+    }
+    function startIfVisible(){
+      if(resumeWhenVisible&&ready&&mostlyVisible(videoWindow)){
+        resumeWhenVisible=false;begin();player.playVideo();
+      }
+    }
+    if(typeof IntersectionObserver==='function'){
+      new IntersectionObserver(startIfVisible,{threshold:[.51,1]}).observe(videoWindow);
+      document.addEventListener('visibilitychange',startIfVisible);
     }
     function finishTrack(pauseAtBoundary=false){
       if(!track||!canEnd||endGuard)return false;
@@ -80,6 +89,7 @@
         onReady(e){
           if(frame!==active)return;
           player=e.target;ready=true;player.setVolume?.(volume);run=setInterval(tick,260);tick();
+          if(resumeWhenVisible){startIfVisible();return;}
           if(autoplay&&mostlyVisible(videoWindow)&&!issue)player.playVideo();
           else if(!issue){clearDeadline();waiting=false;setNote('Press Play inside the cassette.');}
         },
@@ -124,11 +134,13 @@
       videoWindow.replaceChildren(idle);setNote();
     }
     function load(song,attemptPlay,continueQueue=false){
-      // The automatic transition keeps the visible, already-activated YouTube player.
-      if(continueQueue&&track!==song&&ready&&player?.loadVideoById&&mostlyVisible(videoWindow)){
+      // A user selection, or a visible automatic transition, can reuse the initialized player.
+      if(attemptPlay&&!continueQueue&&ready&&!mostlyVisible(videoWindow))
+        videoWindow.scrollIntoView({block:'center',behavior:'instant'});
+      if(attemptPlay&&track!==song&&ready&&player?.loadVideoById&&mostlyVisible(videoWindow)){
         track=song;base=song.embedStart??song.start??0;
         last=null;endGuard=false;canEnd=false;autoplay=true;
-        moving(false);timeline();begin();
+        resumeWhenVisible=false;clearDeadline();moving(false);timeline();begin();
         frame.title=song.roman+' — YouTube video player';
         const next={videoId:song.embedId||song.id,startSeconds:base};
         const end=song.embedEnd??song.end;
@@ -139,10 +151,14 @@
       if(track===song&&frame){
         if(issue==='unavailable')return;
         if(issue==='api'){ensureApi();return;}
-        if(issue==='blocked'){videoWindow.scrollIntoView({block:'center',behavior:'instant'});frame.focus();return;}
+        if(issue==='blocked'){
+          videoWindow.scrollIntoView({block:'center',behavior:'instant'});frame.focus();
+          if(ready){begin();player.playVideo();}
+          return;
+        }
         if(issue!=='error'&&!(issue==='stall'&&!ready)){
           if(ready&&canEnd&&player?.getPlayerState()===1){player.pauseVideo();clearDeadline();waiting=false;moving(false)}
-          else if(ready){endGuard=false;begin();player.playVideo();}
+          else if(ready){resumeWhenVisible=false;endGuard=false;begin();player.playVideo();}
           else {autoplay=Boolean(attemptPlay);begin();}
           return;
         }
@@ -151,6 +167,7 @@
       container.dataset.loaded='true';moving(false);
       if(attemptPlay&&!continueQueue&&!mostlyVisible(videoWindow))videoWindow.scrollIntoView({block:'center',behavior:'instant'});
       autoplay=Boolean(attemptPlay&&mostlyVisible(videoWindow));
+      resumeWhenVisible=Boolean(attemptPlay&&continueQueue&&!autoplay);
       const url=new URL('https://www.youtube-nocookie.com/embed/'+(song.embedId||song.id));
       url.searchParams.set('enablejsapi','1');
       url.searchParams.set('playsinline','1');
@@ -162,7 +179,7 @@
       frame=document.createElement('iframe');frame.title=song.roman+' — YouTube video player';
       frame.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';
       frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';
-      frame.src=url.href;videoWindow.replaceChildren(frame);if(autoplay)begin();else setNote('Press Play inside the cassette.');ensureApi();
+      frame.src=url.href;videoWindow.replaceChildren(frame);if(autoplay)begin();else setNote(resumeWhenVisible?'Next song is ready. Return to the cassette to start it.':'Press Play inside the cassette.');ensureApi();
     }
     seek.oninput=()=>{
       if(ready&&!seek.disabled){endGuard=false;player.seekTo(base+Number(seek.value),true);}

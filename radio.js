@@ -140,7 +140,7 @@ $('shuffle').onclick=()=>{
   if(others.length)select(others[Math.floor(Math.random()*others.length)],true);
 };
 $('songsPlaylist').onclick=()=>{
-  if(playlist==='songs'){switchPlaylist('none',true);return;}
+  if(playlist==='songs'&&player.hasLoadedTrack()){switchPlaylist('none',true);return;}
   if(queue==='songs'&&player.hasLoadedTrack()){
     // Opening the list during an existing Songs session is a view-only change.
     switchPlaylist('songs',true);
@@ -149,7 +149,7 @@ $('songsPlaylist').onclick=()=>{
   toggleAutoplayPlaylist('songs');
 };
 function toggleAutoplayPlaylist(name){
-  if(playlist===name){switchPlaylist('none',true);return;}
+  if(playlist===name&&player.hasLoadedTrack()){switchPlaylist('none',true);return;}
   const wasSameQueue=queue===name;
   // The button click is the playback gesture; hash navigation never requests play.
   $('q').value='';
