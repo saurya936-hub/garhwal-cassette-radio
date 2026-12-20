@@ -58,6 +58,8 @@ window.mountJagarBackground=({film,stage,label,sceneControl})=>{
     stopPreview(){if(preview){preview=false;sync();}},
     setTrackPlaying(value){
       if(!active)return;
+      // A loading or unavailable track must not cut off the visual preview.
+      if(!value&&!selected&&preview)return;
       preview=false;selected=true;
       trackPlaying=Boolean(value);
       sync();
