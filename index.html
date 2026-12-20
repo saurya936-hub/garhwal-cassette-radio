@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Explore Garhwali songs, traditional Jagar and Garhwali rap on Garhwal Cassette Radio. Search by song or artist and listen through YouTube.">
+<link rel="canonical" href="https://saurya936-hub.github.io/garhwal-cassette-radio/">
+<title>Garhwal Cassette Radio</title>
+<style>
+:root{color-scheme:dark;--ink:#f8ecd8;--gold:#ffcb6c;--muted:#e0d7c5;--line:#f8ecd851;--panel:#141b15df}
+*{box-sizing:border-box}
+body{margin:0;isolation:isolate;min-height:100svh;background:#121811;color:var(--ink);font:1rem/1.55 system-ui,sans-serif}
+main,footer{max-width:65rem;margin:auto;padding:1rem clamp(1rem,4vw,2.5rem)}
+.radio-backdrop{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:#263327 url("scene-3.webp") center/cover no-repeat}
+.radio-backdrop video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.radio-backdrop[data-jagar=true]{background-image:url("jagar-dev.webp")!important}
+.radio-backdrop[data-jagar=true] #sceneFilm{visibility:hidden}
+.radio-backdrop[data-rap=true]{background-image:var(--rap-poster,url("rap-background-0.webp"))!important}
+.radio-backdrop[data-rap=true] #sceneFilm{visibility:hidden}
+@media(prefers-reduced-motion:reduce){#jagarFilm,#rapFilm{visibility:hidden}}
+.radio-backdrop::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#10171036 0%,#10171018 34%,#1017108a 100%)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(16rem,.78fr);gap:1.5rem;align-items:end;min-height:clamp(22rem,59svh,38rem);padding:clamp(1rem,3vw,2.15rem) .15rem}
+h1{font:700 clamp(2.4rem,7vw,5rem)/1 Georgia,serif;letter-spacing:-.04em;margin:0;text-shadow:0 2px 12px #000b,0 4px 38px #0009}
+h2{margin:0 0 .5rem}
+.hero-radio,.box{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:1.15rem;padding:1rem;box-shadow:0 12px 32px #0002}
+.hero-radio h2{margin:0;font-size:clamp(1.1rem,3vw,1.4rem);line-height:1.24}
+#artist{margin:.25rem 0 .65rem;color:var(--muted)}
+a{color:var(--gold)}
+.actions,.controls,.scene-tools{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center}
+.scene-tools{justify-content:space-between;margin:0 0 .85rem}
+.btn{min-height:44px;display:inline-flex;justify-content:center;align-items:center;padding:.4rem .7rem;border:1px solid var(--line);border-radius:.58rem;background:#141b15ed;color:var(--ink);font:inherit;cursor:pointer;text-decoration:none}
+.btn.primary{background:var(--gold);color:#171912;font-weight:800;border-color:transparent}
+.controls{margin-top:.6rem}
+.controls .btn{flex:1}
+.btn:disabled{opacity:.5;cursor:default}
+.playlist-switch{display:flex;flex-wrap:wrap;gap:.45rem;margin:.15rem 0 .75rem}.playlist-switch [aria-pressed=true]{background:var(--gold);color:#171912;font-weight:750;border-color:transparent}.catalogue-note{font-size:.875rem;margin:.25rem 0 .55rem;color:var(--muted)}
+.catalogTools{display:grid;grid-template-columns:2fr 1fr;gap:.65rem}
+.catalogTools label{display:block;color:var(--muted)}
+input,select{width:100%;min-height:44px;margin:.2rem 0 .45rem;background:#111712;color:var(--ink);border:1px solid var(--line);border-radius:.55rem;font:inherit;padding:.48rem .65rem}
+ul{padding:0;margin:.4rem 0;list-style:none}
+.track{display:block;min-height:44px;color:var(--ink);border-bottom:1px solid var(--line);padding:.58rem .42rem;text-decoration:none}
+.track:hover,.track[aria-current=true]{background:#383b2e}
+.track[aria-current=true]{color:var(--gold)}
+.track strong,.track span{display:block}
+.track span{color:var(--muted)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+footer{font-size:.88rem;text-shadow:0 1px 5px #000}
+[hidden]{display:none!important}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:700px){.hero{min-height:clamp(22rem,57svh,34rem);grid-template-columns:1fr;align-content:end;gap:.85rem;padding:1rem 0}h1{max-width:12ch}}
+@media(max-width:460px){.catalogTools{grid-template-columns:1fr;gap:.1rem}}
+/* The decorative cassette never overlaps its player window. */
+.hero{display:block;min-height:clamp(11rem,32svh,22rem);align-content:end;padding:1.5rem .15rem}
+.cassette-deck{display:grid;grid-template-columns:minmax(228px,360px) minmax(0,1fr);gap:clamp(.6rem,2vw,1.2rem);align-items:center;margin-bottom:.85rem}
+.cassette{background:#242820;border:1px solid #e9c58c82;border-radius:.85rem;padding:8px;box-shadow:0 10px 24px #0007,inset 0 0 0 3px #10140f}
+.cassette-label{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;padding:0 .3rem;color:#17190f;background:#d5ad71;border-radius:.28rem;font-size:.73rem;font-weight:800}
+.cassette-window{display:grid;place-items:center;min-width:200px;min-height:200px;width:100%;aspect-ratio:16/9;background:#10130f;color:var(--muted)}
+.cassette-window iframe{display:block;width:100%;height:100%;min-width:200px;min-height:200px;border:0}
+.video-idle{padding:.35rem;text-align:center}
+.cassette-reels{display:flex;height:35px;align-items:center;justify-content:center;gap:.5rem}
+.reel{width:22px;aspect-ratio:1;border:3px solid #161b13;border-radius:50%;background:radial-gradient(circle,#332b1a 0 18%,transparent 22%),repeating-conic-gradient(#b88948 0deg 30deg,#51432b 30deg 60deg);animation:wind 1.35s linear infinite paused}
+.cassette[data-playing=true] .reel{animation-play-state:running}
+.tape{height:4px;width:min(36%,110px);border-radius:99px;background:#806541}
+@keyframes wind{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.cassette .reel{animation:none}}
+.timeline{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.55rem;align-items:center;font-variant-numeric:tabular-nums;font-size:.83rem}
+.timeline input{min-height:32px;margin:0;padding:0;accent-color:var(--gold)}
+.player-note{font-size:.9rem;margin:.5rem 0;color:var(--muted)}
+#out{display:inline-grid;min-height:44px;align-items:center;margin-top:.3rem}
+.track{width:100%;border:0;border-bottom:1px solid var(--line);text-align:left;background:transparent;font:inherit;cursor:pointer}
+@media(max-width:700px){.cassette-deck{grid-template-columns:minmax(0,1fr)}.cassette{width:min(100%,360px);justify-self:center}.hero{min-height:clamp(10rem,28svh,17rem)}}
+/* Compact cassette at rest; its visible video grows only to YouTube’s minimum. */
+:root{--panel:rgba(16,22,17,.47);--line:#f8ecd852}
+.cassette-deck{grid-template-columns:max-content minmax(0,1fr);align-items:center}
+.cassette{width:114px;padding:1px;justify-self:start;border-radius:.4rem;box-shadow:0 4px 12px #0007}
+.cassette[data-loaded=true]{width:204px}
+.cassette-window{width:110px;height:30px;min-width:0;min-height:0;aspect-ratio:auto}
+.cassette[data-loaded=true] .cassette-window{width:200px;height:200px}
+.cassette-window iframe{display:block;width:200px;height:200px;min-width:200px;min-height:200px}
+.cassette-reels{height:17px}.reel{width:13px;border-width:2px}
+.cassette-label{margin-bottom:1px;font-size:.63rem}
+.video-idle svg{width:20px;height:20px;fill:currentColor;opacity:.65}
+.hero-radio,.box{background:var(--panel);border-color:var(--line);backdrop-filter:blur(3px)}
+.hero-radio #artist,.hero-radio h2,.box h2,.track{ text-shadow:0 1px 4px #000 }
+.track:hover,.track[aria-current=true]{background:#a78e543f}
+select,input{background:#121a13a3}
+.btn{background:#141b158c}
+.btn.primary{background:var(--gold)}
+.btn.icon{width:44px;min-height:44px;flex:0 0 44px;padding:0;display:inline-grid;place-items:center}
+.icon svg,.catalog-field svg{width:21px;height:21px;fill:currentColor}
+#playSong [data-pause],#playSong[aria-label="Pause"] [data-play]{display:none}
+#playSong[aria-label="Pause"] [data-pause]{display:inline}
+#out{display:inline-grid;margin-top:.35rem}
+.catalog-field{display:flex!important;align-items:center;gap:.45rem}
+.catalog-field svg{flex:none}
+.scene-tools{justify-content:flex-start}
+@media(max-width:580px){.cassette-deck{grid-template-columns:minmax(0,1fr)}.cassette{justify-self:start}}
+.volume-dial{position:relative;display:grid;place-items:center;width:46px;height:46px;flex:0 0 46px;border-radius:50%;background:conic-gradient(from -135deg,var(--gold) 0deg var(--dial-arc,175deg),#b5a48755 0deg 270deg,transparent 0);cursor:ew-resize}
+.volume-dial:focus-within{outline:2px solid var(--gold);outline-offset:3px}
+.volume-dial .dial-face{position:absolute;inset:4px;display:grid;place-items:center;border-radius:50%;background:#24291f;box-shadow:inset 0 0 0 1px #a38e62,inset 0 0 0 4px #534b36;pointer-events:none}
+.volume-dial .dial-face::after{content:"";position:absolute;top:1px;width:3px;height:7px;border-radius:2px;background:var(--gold);transform-origin:center 18px;transform:rotate(var(--dial-needle,40deg))}
+.volume-dial svg{width:17px;height:17px;fill:var(--gold)}
+.volume-dial input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+</style>
+</head>
+<body>
+<div id="radioBackdrop" class="radio-backdrop" aria-hidden="true"><video id="sceneFilm" poster="scene-3.webp" muted playsinline preload="metadata" hidden></video><video id="jagarFilm" aria-hidden="true" playsinline preload="none" loop hidden></video><video id="rapFilm" aria-hidden="true" muted playsinline preload="none" hidden></video></div>
+<main>
+  <section class="hero">
+    <h1>Garhwal Cassette Radio</h1>
+  </section>
+  <section class="cassette-deck" aria-label="Radio player">
+    <div class="cassette" id="cassette" data-loaded="false">
+      <div class="cassette-label" aria-hidden="true"><span>गढ़वाल FM</span><span>SIDE A</span></div>
+      <div class="cassette-window" id="videoWindow"><span class="video-idle" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 9v6l5-3z"/></svg></span></div>
+      <div class="cassette-reels" aria-hidden="true"><span class="reel"></span><span class="tape"></span><span class="reel"></span></div>
+    </div>
+    <div class="hero-radio">
+      <h2 id="title" aria-live="polite">Ready to play</h2>
+      <p id="artist" hidden></p>
+      <div class="timeline"><span id="elapsed">0:00</span><input id="seek" type="range" min="0" max="1" value="0" step=".1" disabled aria-label="Seek through song"><span id="duration">0:00</span></div>
+      <div class="controls" aria-label="Song controls">
+        <button id="prev" class="btn icon" type="button" aria-label="Previous" title="Previous"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h2v14H5zm14 0v14L8 12z"/></svg></button>
+        <button id="playSong" class="btn primary icon" type="button" aria-label="Play" title="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path data-play d="M8 5v14l12-7z"/><path data-pause d="M7 5h4v14H7zm6 0h4v14h-4z"/></svg></button>
+        <button id="next" class="btn icon" type="button" aria-label="Next" title="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 5h2v14h-2zM5 5l11 7-11 7z"/></svg></button>
+        <button id="shuffle" class="btn icon" type="button" aria-label="Shuffle" title="Shuffle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3c5 0 5 12 10 12h4m-3-3 3 3-3 3M3 18h3c2 0 3.5-2 5-5m2-3c1.5-2 2.5-4 5-4h2m-3-3 3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <label class="volume-dial" id="radioDial" title="Radio volume">
+          <span class="dial-face" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zm0 2v8h16v-8zm2 2h5v1H6zm0 3h5v1H6zm10-3a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM6 6l13-4 .5 1.5-11 3.5z"/></svg></span>
+          <input id="radioVolume" aria-label="Radio volume" type="range" min="0" max="100" value="65">
+        </label>
+      </div>
+      <p class="player-note" id="playerNote" role="status" hidden></p>
+      <a id="playbackFallback" class="btn" target="_blank" rel="noopener" hidden>Open on YouTube ↗</a>
+      <a id="out" class="btn icon" href="https://www.youtube.com/" aria-label="Open on YouTube in a new tab" title="Open on YouTube" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 9v6l5-3z"/></svg></a>
+    </div>
+  </section>
+  <div class="scene-tools">
+    <button id="sceneChange" class="btn icon" type="button" aria-label="Change Scene" title="Change Scene"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18l6-9 4 5 3-3 5 7H3zM16 5h4m-2-2v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <span id="sceneName" class="sr-only">Garhwali village window</span>
+  </div>
+  <section id="playlists" class="box" aria-labelledby="playlistHeading">
+    <h2 id="playlistHeading">Playlists</h2>
+    <div class="playlist-switch" role="group" aria-label="Playlist">
+      <button id="songsPlaylist" class="btn" type="button" aria-pressed="false" aria-controls="playlistContent">Song</button>
+      <button id="jagarPlaylist" class="btn" type="button" aria-pressed="false" aria-controls="playlistContent">Jagar</button>
+      <button id="rapPlaylist" class="btn" type="button" aria-pressed="false" aria-controls="playlistContent">Rap</button>
+    </div>
+    <div id="playlistContent" hidden>
+    <p id="jagarNote" class="catalogue-note" hidden>Oldest first. Uses release or live performance dates where known; otherwise shows the YouTube upload date.</p>
+    <p id="rapNote" class="catalogue-note" hidden>Garhwali rap, rap fusion and multilingual tracks with Garhwali verses. Opens with Fyonladiya, then oldest first.</p>
+    <div class="catalogTools">
+      <label class="catalog-field" for="q"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 15.5 21 21M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sr-only">गाना या गायक खोजें</span><input id="q" type="search" placeholder="गाना खोजें / Search"></label>
+      <label class="catalog-field" for="era"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10m-7 6h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sr-only">दौर / Era</span><select id="era">
+        <option value="all">सभी गीत / All tracks</option><option value="classics">क्लासिक्स / Classics</option><option value="2010s">2010s</option><option value="2020s">2020–2023</option><option value="recent">2024 onward</option><option value="dated">Verified release years only</option>
+      </select></label>
+    </div>
+    <ul id="tracks"></ul>
+    <p id="empty" hidden>कोई गीत नहीं मिला।</p>
+    </div>
+  </section>
+</main>
+<footer>Player by YouTube · <a href="audio-preview/waterfall-credits.html">Waterfall credit</a></footer>
+<script src="tracks.js?v=matrabhumi59"></script>
+<script src="scene-motion.js?v=village2"></script>
+<script src="cassette.js?v=playback67"></script>
+<script src="jagars.js?v=jaganto57"></script>
+<script src="jagar-background.js?v=dev2"></script>
+<script src="raps.js?v=fyonladiya66"></script>
+<script src="rap-background.js?v=loop1"></script>
+<script src="radio.js?v=playback67"></script>
+</body>
+</html>
